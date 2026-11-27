@@ -1,0 +1,9 @@
+# Roblox place/model files and Rojo output
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+sourcemap.json
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

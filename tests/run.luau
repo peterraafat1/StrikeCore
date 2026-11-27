@@ -1,0 +1,26 @@
+--!strict
+--[[
+	run.luau
+	Runs every spec. Use it with Lune from the project root:
+
+		lune run tests/run
+
+	Exits with code 1 when any test fails (so CI can catch it).
+	When you add a new spec file, add it to the list below.
+]]
+
+local process = require("@lune/process")
+
+local Harness = require("./Harness")
+
+local specs: { Harness.Spec } = {
+	{ name = "Config", define = require("./Config.spec") },
+	{ name = "Validate", define = require("./Validate.spec") },
+	{ name = "Registry", define = require("./Registry.spec") },
+}
+
+local _, failed = Harness.runAll(specs)
+
+if failed > 0 then
+	process.exit(1)
+end
