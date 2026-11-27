@@ -18,6 +18,7 @@ local specs: { Harness.Spec } = {
 	{ name = "Validate", define = require("./Validate.spec") },
 	{ name = "Registry", define = require("./Registry.spec") },
 	{ name = "Cooldowns", define = require("./Cooldowns.spec") },
+	{ name = "RateLimiter", define = require("./RateLimiter.spec") },
 }
 
 local _, failed = Harness.runAll(specs)
