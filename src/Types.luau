@@ -35,6 +35,32 @@ export type Vec3 = { x: number, y: number, z: number }
 -- in tests it is a simple fake. Injected so the hit logic stays pure.
 export type LineOfSightFn = (from: Vec3, to: Vec3) -> boolean
 
+-- Information a damage modifier can read. It is FROZEN: modifiers cannot change it.
+export type DamageContext = {
+	attackerId: number,
+	victimId: number,
+	abilityId: string,
+	tags: { string }, -- the ability's tags ({} when it has none)
+	baseDamage: number, -- the ability's damage before any modifier
+}
+
+-- A step in the damage pipeline (armor, buff, crit, ...).
+-- Lower `priority` runs first; equal priorities run in the order they were added.
+-- `apply` receives the damage so far and returns the new damage. It must not yield.
+export type Modifier = {
+	id: string,
+	priority: number,
+	apply: (damage: number, ctx: DamageContext) -> number,
+}
+
+-- What happened when damage was applied to an entity.
+export type DamageResult = {
+	applied: number, -- health actually removed (never more than the entity had)
+	health: number, -- health after the hit
+	killed: boolean, -- true only on the hit that takes health to 0
+	blocked: ("Dead" | "Invulnerable" | "Unknown")?, -- why nothing was applied, if so
+}
+
 -- Settings for the whole framework. Every field has a default (see Config.luau).
 export type Config = {
 	rateLimitBurst: number, -- max requests a player can send in a quick burst
