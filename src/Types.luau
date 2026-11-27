@@ -27,6 +27,14 @@ export type AbilityDef = {
 	tags: { string }?,
 }
 
+-- A plain 3D point or direction. The pure logic uses this instead of Roblox's
+-- Vector3, so it can run (and be tested) outside Roblox. Net/Server converts.
+export type Vec3 = { x: number, y: number, z: number }
+
+-- Answers "can `from` see `to`?" (no wall in between). In the game this is a raycast;
+-- in tests it is a simple fake. Injected so the hit logic stays pure.
+export type LineOfSightFn = (from: Vec3, to: Vec3) -> boolean
+
 -- Settings for the whole framework. Every field has a default (see Config.luau).
 export type Config = {
 	rateLimitBurst: number, -- max requests a player can send in a quick burst
