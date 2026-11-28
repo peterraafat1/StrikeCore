@@ -14,6 +14,7 @@
 local Types = require("../Types")
 
 type DamageResult = Types.DamageResult
+type BlockReason = "Dead" | "Invulnerable" | "Unknown"
 
 type Entity = {
 	health: number,
@@ -98,7 +99,7 @@ function CombatState.isInvulnerable(self: CombatState, entityId: number): boolea
 end
 
 -- Why damage cannot be applied right now, or nil if it can.
-function CombatState.blockReason(self: CombatState, entityId: number): ("Dead" | "Invulnerable" | "Unknown")?
+function CombatState.blockReason(self: CombatState, entityId: number): BlockReason?
 	local entity = self._entities[entityId]
 	if entity == nil then
 		return "Unknown"
@@ -123,12 +124,13 @@ function CombatState.applyDamage(self: CombatState, entityId: number, amount: nu
 	local reason = self:blockReason(entityId)
 	if reason ~= nil then
 		local entity = self._entities[entityId]
-		return {
+		local blockedResult: DamageResult = {
 			applied = 0,
 			health = if entity then entity.health else 0,
 			killed = false,
-			blocked = reason,
+			blocked = reason :: BlockReason,
 		}
+		return blockedResult
 	end
 
 	local entity = self._entities[entityId]
@@ -141,6 +143,35 @@ function CombatState.applyDamage(self: CombatState, entityId: number, amount: nu
 		killed = entity.health <= 0 and applied > 0,
 		blocked = nil,
 	}
+end
+
+-- Sets the health directly, for syncing with a Humanoid (regeneration, other scripts, ...).
+-- The value is clamped to 0..maxHealth. A dead entity stays dead (use `register` to
+-- respawn). Returns false if nothing was changed.
+function CombatState.setHealth(self: CombatState, entityId: number, health: number): boolean
+	if not isFinite(health) then
+		error("StrikeCore: health must be a finite number", 2)
+	end
+
+	local entity = self._entities[entityId]
+	if entity == nil or entity.health <= 0 then
+		return false
+	end
+
+	entity.health = math.clamp(health, 0, entity.maxHealth)
+	return true
+end
+
+-- Kills an entity no matter what (even if invulnerable), e.g. when its Humanoid died.
+-- Returns true if it was alive.
+function CombatState.kill(self: CombatState, entityId: number): boolean
+	local entity = self._entities[entityId]
+	if entity == nil or entity.health <= 0 then
+		return false
+	end
+
+	entity.health = 0
+	return true
 end
 
 -- Adds health up to the maximum. Returns how much was actually healed.

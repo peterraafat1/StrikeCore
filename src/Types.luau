@@ -10,7 +10,7 @@
 ]]
 
 -- How an ability finds its victims. All shapes are measured from the attacker:
---   Ray    : a line, `range` studs long, along the aim direction
+--   Ray    : a line, `range` studs long, along the aim direction (hits only the CLOSEST target)
 --   Sphere : everything within `range` studs of the attacker
 --   Cone   : within `range` studs AND inside `coneAngle` degrees of the aim direction
 export type HitShape = "Ray" | "Sphere" | "Cone"
@@ -34,6 +34,38 @@ export type Vec3 = { x: number, y: number, z: number }
 -- Answers "can `from` see `to`?" (no wall in between). In the game this is a raycast;
 -- in tests it is a simple fake. Injected so the hit logic stays pure.
 export type LineOfSightFn = (from: Vec3, to: Vec3) -> boolean
+
+-- Something an ability could hit: an id (a player's UserId or an NPC id) and where it is.
+export type Target = { id: number, position: Vec3 }
+
+-- Why a request did not (fully) work. See docs/Design.md for when each one is used.
+export type RejectReason =
+	"Cooldown"
+	| "RateLimited"
+	| "OutOfRange"
+	| "NoLineOfSight"
+	| "BadArgs"
+	| "Dead"
+	| "UnknownAbility"
+	| "StaleRequest"
+
+export type HitInfo = {
+	targetId: number,
+	finalDamage: number, -- damage after all modifiers
+	killed: boolean, -- true when this hit took the target to 0 health
+}
+
+-- The answer to a request.
+--   accepted = false : nothing happened; `reason` says why (and `hits` is empty).
+--   accepted = true  : the ability was used (the cooldown started).
+--                      `hits` lists who was damaged. If nobody was hit, `reason` is
+--                      "OutOfRange" or "NoLineOfSight". With a windup, `hits` is empty here
+--                      because the hit resolves later.
+export type HitResult = {
+	accepted: boolean,
+	reason: RejectReason?,
+	hits: { HitInfo },
+}
 
 -- Information a damage modifier can read. It is FROZEN: modifiers cannot change it.
 export type DamageContext = {
@@ -66,6 +98,7 @@ export type Config = {
 	rateLimitBurst: number, -- max requests a player can send in a quick burst
 	rateLimitRefillPerSecond: number, -- how many request tokens come back per second
 	timeToleranceSeconds: number, -- allowed gap between client time and server time
+	targetRadius: number, -- studs; how "fat" a target is when checking hits
 	debugLogging: boolean,
 }
 
@@ -74,6 +107,7 @@ export type PartialConfig = {
 	rateLimitBurst: number?,
 	rateLimitRefillPerSecond: number?,
 	timeToleranceSeconds: number?,
+	targetRadius: number?,
 	debugLogging: boolean?,
 }
 

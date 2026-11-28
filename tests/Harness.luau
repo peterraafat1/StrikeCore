@@ -64,7 +64,7 @@ end
 
 -- Passes only if `fn` throws AND the error message contains `substring` (plain text match).
 function Harness.expectThrows(fn: () -> (), substring: string)
-	local ok, err = pcall(fn)
+	local ok, err = pcall(fn :: any)
 	if ok then
 		error(string.format("expected an error containing %s, but nothing was thrown", show(substring)), 2)
 	end
@@ -90,7 +90,7 @@ function Harness.runAll(specs: { Spec }): (number, number)
 		spec.define(suite)
 
 		for _, entry in tests do
-			local ok, err = pcall(entry.fn)
+			local ok, err = pcall(entry.fn :: any)
 			if ok then
 				passed += 1
 				print("  PASS  " .. entry.name)

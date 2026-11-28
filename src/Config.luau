@@ -22,6 +22,7 @@ local RULES: { [string]: Rule } = {
 	rateLimitBurst = { kind = "number", min = 1, max = 1000, integer = true },
 	rateLimitRefillPerSecond = { kind = "number", min = 0.01, max = 1000 },
 	timeToleranceSeconds = { kind = "number", min = 0, max = 5 },
+	targetRadius = { kind = "number", min = 0, max = 20 },
 	debugLogging = { kind = "boolean" },
 }
 
@@ -33,6 +34,7 @@ Config.defaults = (
 		rateLimitBurst = 10,
 		rateLimitRefillPerSecond = 5,
 		timeToleranceSeconds = 0.25,
+		targetRadius = 3,
 		debugLogging = false,
 	}) :: any
 ) :: Config
