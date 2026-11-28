@@ -20,10 +20,6 @@
 	HumanoidRootPart. NPCs get negative ids (players use their UserId).
 ]]
 
-local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Workspace = game:GetService("Workspace")
-
 local Types = require("../Types")
 local Registry = require("../Abilities/Registry")
 local CombatState = require("../Core/CombatState")
@@ -52,6 +48,15 @@ export type Options = {
 	signals: Signals,
 }
 
+-- What StrikeCore.request takes. `targetIds` is accepted for convenience but IGNORED:
+-- the server always finds the targets itself.
+export type HitRequest = {
+	abilityId: string,
+	aimDirection: Vector3,
+	clientTime: number,
+	targetIds: { number }?,
+}
+
 export type Server = {
 	combat: CombatState.CombatState,
 	-- Runs one request exactly like a remote would (also sends feedback to the player).
@@ -77,6 +82,12 @@ local function toVec3(position: Vector3): Vec3
 end
 
 function Server.new(options: Options): Server
+	-- Looked up here, not at the top of the file, so merely requiring this module
+	-- (for example in tests outside Roblox) never touches Roblox services.
+	local Players = game:GetService("Players")
+	local ReplicatedStorage = game:GetService("ReplicatedStorage")
+	local Workspace = game:GetService("Workspace")
+
 	local logger = options.logger
 	local signals = options.signals
 

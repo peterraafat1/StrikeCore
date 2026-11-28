@@ -18,9 +18,6 @@
 	onResolved : the final answer of an ability with a windup (when it lands)
 ]]
 
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Workspace = game:GetService("Workspace")
-
 local Types = require("../Types")
 local Signal = require("../Core/Signal")
 local Protocol = require("./Protocol")
@@ -46,6 +43,10 @@ local function readResult(value: any): HitResult?
 end
 
 function Client.new(): Client
+	-- Looked up here so requiring this module outside Roblox is harmless.
+	local ReplicatedStorage = game:GetService("ReplicatedStorage")
+	local Workspace = game:GetService("Workspace")
+
 	local folder = ReplicatedStorage:WaitForChild(Protocol.FolderName, 30)
 	if folder == nil then
 		error("StrikeCore: the server did not start StrikeCore (no " .. Protocol.FolderName .. " found)", 2)

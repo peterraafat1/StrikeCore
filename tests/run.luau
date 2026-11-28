@@ -26,6 +26,8 @@ local specs: { Harness.Spec } = {
 	{ name = "DamagePipeline", define = require("./DamagePipeline.spec") },
 	{ name = "Signal", define = require("./Signal.spec") },
 	{ name = "RequestHandler", define = require("./RequestHandler.spec") },
+	{ name = "Framework", define = require("./Framework.spec") },
+	{ name = "StrikeCore (entry point)", define = require("./StrikeCore.spec") },
 }
 
 local _, failed = Harness.runAll(specs)
