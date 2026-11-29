@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Lune 0.11.1
+        run: |
+          curl -sSL https://github.com/lune-org/lune/releases/download/v0.11.1/lune-0.11.1-linux-x86_64.zip -o lune.zip
+          unzip -q lune.zip -d "$HOME/.local/bin"
+          chmod +x "$HOME/.local/bin/lune"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Install Rojo 7.7.1
+        run: |
+          curl -sSL https://github.com/rojo-rbx/rojo/releases/download/v7.7.1/rojo-7.7.1-linux-x86_64.zip -o rojo.zip
+          unzip -q rojo.zip -d "$HOME/.local/bin"
+          chmod +x "$HOME/.local/bin/rojo"
+
+      - name: Run unit tests
+        run: lune run tests/run
+
+      - name: Build StrikeCore model and demo place
+        run: |
+          rojo build default.project.json -o StrikeCore.rbxm
+          rojo build demo.project.json -o StrikeCoreDemo.rbxl
