@@ -100,6 +100,8 @@ client:request("Slash", aim)
 
 ## Running the Demo Arena
 
+![StrikeCore Demo](docs/demo.gif)
+
 The `demo/` folder contains a full playable arena (`demo.project.json`) with three abilities (`Slash`, `Bolt`, `Slam`), respawning practice dummies, and **cheat buttons** (spam x30, fake target + 9999 dmg, out-of-range, through-wall, bad types, NaN aim, unknown ability, stale timestamp) so you can watch the server reject them live.
 
 ```powershell
@@ -107,6 +109,12 @@ rojo serve demo.project.json
 ```
 
 Then open a fresh Baseplate in Roblox Studio, click **Plugins → Rojo → Connect**, and press **Play (F5)**.
+
+## Limitations
+
+- **No lag compensation**: Requests are checked against a fixed `timeToleranceSeconds` window; there is no server-side position rewind.
+- **Sphere hitboxes**: Targets are modeled as spheres (`targetRadius`) around their root position rather than per-limb or mesh hitboxes.
+- **Humanoid-only**: Health, death, and damage application assume Roblox `Humanoid` characters and NPCs.
 
 ## Running Tests
 

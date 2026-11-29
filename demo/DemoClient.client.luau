@@ -56,14 +56,21 @@ gui.Name = "StrikeCoreDemo"
 gui.ResetOnSpawn = false
 gui.Parent = player:WaitForChild("PlayerGui")
 
-local panel = Instance.new("Frame")
-panel.Size = UDim2.fromOffset(400, 0)
-panel.AutomaticSize = Enum.AutomaticSize.Y
-panel.Position = UDim2.fromOffset(12, 12)
+local panel = Instance.new("ScrollingFrame")
+panel.Size = UDim2.fromScale(0.34, 0.94)
+panel.Position = UDim2.fromScale(0.015, 0.03)
+panel.CanvasSize = UDim2.new(0, 0, 0, 0)
+panel.AutomaticCanvasSize = Enum.AutomaticSize.Y
+panel.ScrollBarThickness = 5
 panel.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
 panel.BackgroundTransparency = 0.12
 panel.BorderSizePixel = 0
 panel.Parent = gui
+
+local panelSizeConstraint = Instance.new("UISizeConstraint")
+panelSizeConstraint.MinSize = Vector2.new(250, 200)
+panelSizeConstraint.MaxSize = Vector2.new(420, 900)
+panelSizeConstraint.Parent = panel
 
 local panelCorner = Instance.new("UICorner")
 panelCorner.CornerRadius = UDim.new(0, 8)
@@ -87,9 +94,10 @@ local function order(): number
 	return nextOrder
 end
 
-local function addLabel(text: string, height: number, textSize: number, color: Color3, font: Enum.Font): TextLabel
+local function addLabel(_height: number, textSize: number, color: Color3, font: Enum.Font, text: string): TextLabel
 	local label = Instance.new("TextLabel")
-	label.Size = UDim2.new(1, 0, 0, height)
+	label.Size = UDim2.new(1, 0, 0, 0)
+	label.AutomaticSize = Enum.AutomaticSize.Y
 	label.BackgroundTransparency = 1
 	label.TextXAlignment = Enum.TextXAlignment.Left
 	label.TextYAlignment = Enum.TextYAlignment.Top
@@ -103,18 +111,18 @@ local function addLabel(text: string, height: number, textSize: number, color: C
 	return label
 end
 
-addLabel("StrikeCore demo", 22, 20, Color3.new(1, 1, 1), Enum.Font.GothamBold)
+addLabel(22, 20, Color3.new(1, 1, 1), Enum.Font.GothamBold, "StrikeCore demo")
 addLabel(
-	"1 = Slash (cone)    2 = Bolt (ray, needs a clear view)    3 = Slam (area, 0.6 s windup)\n"
-		.. "Aim with the camera. Start near the spawn pad. Below, the cheat buttons send bad "
-		.. "requests: watch the server refuse them.",
 	60,
 	14,
 	GREY,
-	Enum.Font.Gotham
+	Enum.Font.Gotham,
+	"1 = Slash (cone)    2 = Bolt (ray, needs a clear view)    3 = Slam (area, 0.6 s windup)\n"
+		.. "Aim with the camera. Start near the spawn pad. Below, the cheat buttons send bad "
+		.. "requests: watch the server refuse them."
 )
 
-local counters = addLabel("", 20, 14, Color3.new(1, 1, 1), Enum.Font.GothamMedium)
+local counters = addLabel(20, 14, Color3.new(1, 1, 1), Enum.Font.GothamMedium, "")
 
 local function updateCounters()
 	counters.Text = string.format(
@@ -127,10 +135,10 @@ local function updateCounters()
 end
 updateCounters()
 
-addLabel("What the server answered (newest on top)", 18, 13, GREY, Enum.Font.GothamBold)
+addLabel(18, 13, GREY, Enum.Font.GothamBold, "What the server answered (newest on top)")
 
 local logFrame = Instance.new("ScrollingFrame")
-logFrame.Size = UDim2.new(1, 0, 0, 190)
+logFrame.Size = UDim2.new(1, 0, 0.28, 0)
 logFrame.BackgroundColor3 = Color3.fromRGB(8, 8, 12)
 logFrame.BorderSizePixel = 0
 logFrame.ScrollBarThickness = 6
@@ -138,6 +146,11 @@ logFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
 logFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
 logFrame.LayoutOrder = order()
 logFrame.Parent = panel
+
+local logSizeConstraint = Instance.new("UISizeConstraint")
+logSizeConstraint.MinSize = Vector2.new(0, 90)
+logSizeConstraint.MaxSize = Vector2.new(1000, 220)
+logSizeConstraint.Parent = logFrame
 
 local logLayout = Instance.new("UIListLayout")
 logLayout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -171,7 +184,7 @@ local function addLog(text: string, color: Color3)
 end
 
 local function addButtonGrid(title: string): Frame
-	addLabel(title, 18, 13, GREY, Enum.Font.GothamBold)
+	addLabel(18, 13, GREY, Enum.Font.GothamBold, title)
 
 	local grid = Instance.new("Frame")
 	grid.Size = UDim2.new(1, 0, 0, 0)
@@ -181,8 +194,8 @@ local function addButtonGrid(title: string): Frame
 	grid.Parent = panel
 
 	local gridLayout = Instance.new("UIGridLayout")
-	gridLayout.CellSize = UDim2.new(0.5, -3, 0, 28)
-	gridLayout.CellPadding = UDim2.fromOffset(6, 6)
+	gridLayout.CellSize = UDim2.new(0.48, 0, 0, 28)
+	gridLayout.CellPadding = UDim2.new(0.03, 0, 0, 6)
 	gridLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	gridLayout.Parent = grid
 
